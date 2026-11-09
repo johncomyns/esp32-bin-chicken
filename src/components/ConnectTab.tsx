@@ -18,6 +18,8 @@ interface ConnectTabProps {
   onResetChip: (intoBootloader: boolean) => void;
   isConnecting: boolean;
   errorMessage: string | null;
+  enableEmulation?: boolean;
+  enableTips?: boolean;
 }
 
 export const ConnectTab: React.FC<ConnectTabProps> = ({
@@ -32,6 +34,8 @@ export const ConnectTab: React.FC<ConnectTabProps> = ({
   onResetChip,
   isConnecting,
   errorMessage,
+  enableEmulation = true,
+  enableTips = true,
 }) => {
   const [selectedVirtualFamily, setSelectedVirtualFamily] = useState<EspChipFamily>('ESP32');
   const baudRates = [115200, 921600, 460800, 230400, 74880, 57600, 9600];
@@ -133,7 +137,7 @@ export const ConnectTab: React.FC<ConnectTabProps> = ({
       )}
 
       {/* Connection Methods */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className={`grid grid-cols-1 ${enableEmulation ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3`}>
         {/* Option 1: USB Serial OTG */}
         <div className="bg-slate-900 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-4 flex flex-col justify-between transition-all">
           <div>
@@ -212,74 +216,78 @@ export const ConnectTab: React.FC<ConnectTabProps> = ({
         </div>
 
         {/* Option 3: Virtual Board Emulator */}
-        <div className="bg-slate-900 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-4 flex flex-col justify-between transition-all">
-          <div>
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center">
-                <Radio className="w-5 h-5" />
+        {enableEmulation && (
+          <div className="bg-slate-900 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-4 flex flex-col justify-between transition-all">
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center">
+                  <Radio className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-violet-400 bg-violet-950/50 px-2 py-0.5 rounded border border-violet-800/40">
+                  Emulator
+                </span>
               </div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-violet-400 bg-violet-950/50 px-2 py-0.5 rounded border border-violet-800/40">
-                Emulator
-              </span>
+
+              <h3 className="text-sm font-bold text-slate-100 mt-3">Virtual ESP32 Board</h3>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Simulates a live ESP32 with FreeRTOS kernel logs, bootloader sync protocol, interactive CLI shell, and GPIO states.
+              </p>
+
+              <div className="mt-3.5">
+                <label className="text-[11px] font-medium text-slate-400 block mb-1">Target Silicon</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['ESP32', 'ESP32-S3', 'ESP32-C3'] as EspChipFamily[]).map((fam) => (
+                    <button
+                      key={fam}
+                      type="button"
+                      onClick={() => setSelectedVirtualFamily(fam)}
+                      className={`py-1.5 px-2 text-[11px] font-mono font-medium rounded-lg border transition-all ${
+                        selectedVirtualFamily === fam
+                          ? 'bg-violet-600 text-white border-violet-500 shadow-sm'
+                          : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      {fam}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <h3 className="text-sm font-bold text-slate-100 mt-3">Virtual ESP32 Board</h3>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Simulates a live ESP32 with FreeRTOS kernel logs, bootloader sync protocol, interactive CLI shell, and GPIO states.
-            </p>
-
-            <div className="mt-3.5">
-              <label className="text-[11px] font-medium text-slate-400 block mb-1">Target Silicon</label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['ESP32', 'ESP32-S3', 'ESP32-C3'] as EspChipFamily[]).map((fam) => (
-                  <button
-                    key={fam}
-                    type="button"
-                    onClick={() => setSelectedVirtualFamily(fam)}
-                    className={`py-1.5 px-2 text-[11px] font-mono font-medium rounded-lg border transition-all ${
-                      selectedVirtualFamily === fam
-                        ? 'bg-violet-600 text-white border-violet-500 shadow-sm'
-                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
-                    }`}
-                  >
-                    {fam}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <button
+              onClick={() => onConnectVirtual(selectedVirtualFamily)}
+              className="mt-4 w-full h-11 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+            >
+              <Radio className="w-4 h-4" />
+              <span>Launch Virtual {selectedVirtualFamily}</span>
+            </button>
           </div>
-
-          <button
-            onClick={() => onConnectVirtual(selectedVirtualFamily)}
-            className="mt-4 w-full h-11 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
-          >
-            <Radio className="w-4 h-4" />
-            <span>Launch Virtual {selectedVirtualFamily}</span>
-          </button>
-        </div>
+        )}
       </div>
 
       {/* Hardware Troubleshooting & Pinout Quick Card */}
-      <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
-        <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-          <Cpu className="w-3.5 h-3.5 text-slate-400" />
-          <span>ESP32 Android OTG Tips</span>
-        </h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2.5 text-xs text-slate-400">
-          <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/60">
-            <p className="font-semibold text-slate-300">Android OTG Cable Setup</p>
-            <p className="mt-1 leading-relaxed">
-              Ensure your phone has "OTG Connection" enabled in Android Settings (required on OnePlus, Xiaomi, Oppo). Plug the host end into phone.
-            </p>
-          </div>
-          <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/60">
-            <p className="font-semibold text-slate-300">Manual Bootloader Combo</p>
-            <p className="mt-1 leading-relaxed">
-              If automatic DTR/RTS flashing fails: hold the <strong className="text-emerald-400">BOOT (IO0)</strong> button, press and release <strong className="text-emerald-400">EN (RESET)</strong>, then release BOOT.
-            </p>
+      {enableTips && (
+        <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
+          <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+            <Cpu className="w-3.5 h-3.5 text-slate-400" />
+            <span>ESP32 Android OTG Tips</span>
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2.5 text-xs text-slate-400">
+            <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/60">
+              <p className="font-semibold text-slate-300">Android OTG Cable Setup</p>
+              <p className="mt-1 leading-relaxed">
+                Ensure your phone has "OTG Connection" enabled in Android Settings (required on OnePlus, Xiaomi, Oppo). Plug the host end into phone.
+              </p>
+            </div>
+            <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/60">
+              <p className="font-semibold text-slate-300">Manual Bootloader Combo</p>
+              <p className="mt-1 leading-relaxed">
+                If automatic DTR/RTS flashing fails: hold the <strong className="text-emerald-400">BOOT (IO0)</strong> button, press and release <strong className="text-emerald-400">EN (RESET)</strong>, then release BOOT.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

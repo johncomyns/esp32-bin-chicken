@@ -112,6 +112,7 @@ export const HelpGuideModal: React.FC<HelpGuideModalProps> = ({ onClose }) => {
               <li>· Bootloader: offset <span className="text-emerald-400">0x1000</span> (ESP32) or <span className="text-emerald-400">0x0</span> (ESP32-S3/C3)</li>
               <li>· Partition Table: offset <span className="text-emerald-400">0x8000</span></li>
               <li>· App Firmware: offset <span className="text-emerald-400">0x10000</span></li>
+              <li className="pt-1 text-slate-300">· Use the <strong>Firmware Repository</strong> to fetch the latest official MicroPython and ESP-IDF releases grounded with live Google Search, or manage your custom project profiles.</li>
             </ul>
           </div>
         </div>

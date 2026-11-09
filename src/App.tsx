@@ -9,8 +9,10 @@ import { ConnectTab } from './components/ConnectTab';
 import { TerminalTab } from './components/TerminalTab';
 import { FlasherTab } from './components/FlasherTab';
 import { BleProvisioningTab } from './components/BleProvisioningTab';
+import { SettingsTab } from './components/SettingsTab';
 import { CrashAnalyzerModal } from './components/CrashAnalyzerModal';
 import { HelpGuideModal } from './components/HelpGuideModal';
+import { IbisSplashScreen } from './components/IbisSplashScreen';
 
 import { ConnectionMode, EspChipFamily, EspChipInfo, FlashOptions, FlashPartition, FlashProgressState, GpioPinState, TerminalEntry } from './types/esp32';
 import { WebSerialPort } from './types/web-hardware';
@@ -19,6 +21,7 @@ import { BleManager } from './services/bleManager';
 import { EspFlasher } from './services/espFlasher';
 import { CrashReport, detectCrashInLogs } from './services/crashAnalyzer';
 import { PRESET_FIRMWARES } from './utils/sampleFirmware';
+import { AppSettings, loadAppSettings, saveAppSettings, applyThemeToDocument } from './services/appSettings';
 
 export default function App() {
   // Navigation & Frame Mode
@@ -26,6 +29,23 @@ export default function App() {
   const [isFrameMode, setIsFrameMode] = useState<boolean>(true);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
   const [crashReport, setCrashReport] = useState<CrashReport | null>(null);
+  const [showSplashScreen, setShowSplashScreen] = useState<boolean>(true);
+
+  // App Settings (Theme, Emulation, Tips)
+  const [settings, setSettings] = useState<AppSettings>(() => loadAppSettings());
+
+  // Apply Theme to Document root on mount & setting change
+  useEffect(() => {
+    applyThemeToDocument(settings.theme);
+  }, [settings.theme]);
+
+  const handleUpdateSettings = (newPartial: Partial<AppSettings>) => {
+    setSettings((prev) => {
+      const updated = { ...prev, ...newPartial };
+      saveAppSettings(updated);
+      return updated;
+    });
+  };
 
   // Hardware Connection State
   const [connectionMode, setConnectionMode] = useState<ConnectionMode>('disconnected');
@@ -450,18 +470,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-start p-0 sm:p-4 select-none font-sans">
+    <div className="min-h-screen bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-start p-0 sm:p-4 select-none font-sans transition-colors duration-200">
       {/* Container: Toggles between authentic Android Smartphone Mockup frame and responsive canvas */}
       <div
         className={`w-full transition-all duration-300 relative flex flex-col ${
           isFrameMode
-            ? 'max-w-[430px] sm:my-4 sm:rounded-[44px] sm:border-[8px] sm:border-slate-800 sm:shadow-2xl sm:shadow-black/80 overflow-hidden sm:min-h-[860px] bg-slate-950'
-            : 'max-w-5xl mx-auto min-h-screen bg-slate-950'
+            ? 'max-w-[430px] sm:my-4 sm:rounded-[44px] sm:border-[8px] sm:border-slate-800 sm:shadow-2xl sm:shadow-black/80 overflow-hidden sm:min-h-[860px] bg-slate-50 dark:bg-slate-950'
+            : 'max-w-5xl mx-auto min-h-screen bg-slate-50 dark:bg-slate-950'
         }`}
       >
         {/* Android Phone Speaker / Camera Notch (in frame mode) */}
         {isFrameMode && (
-          <div className="hidden sm:flex justify-center items-center h-4 w-full bg-slate-900/90 pt-1">
+          <div className="hidden sm:flex justify-center items-center h-4 w-full bg-slate-200 dark:bg-slate-900/90 pt-1">
             <div className="w-20 h-3.5 bg-black rounded-full flex items-center justify-end px-2">
               <div className="w-2 h-2 rounded-full bg-slate-900 border border-slate-700/60" />
             </div>
@@ -475,6 +495,7 @@ export default function App() {
           isFrameMode={isFrameMode}
           onToggleFrameMode={() => setIsFrameMode(!isFrameMode)}
           onOpenHelp={() => setIsHelpOpen(true)}
+          onOpenSettings={() => setActiveTab('settings')}
           onDisconnect={handleDisconnect}
         />
 
@@ -493,6 +514,8 @@ export default function App() {
               onResetChip={handleResetChip}
               isConnecting={isConnecting}
               errorMessage={errorMessage}
+              enableEmulation={settings.enableEmulation}
+              enableTips={settings.enableTips}
             />
           )}
 
@@ -530,6 +553,14 @@ export default function App() {
               isProvisioning={false}
             />
           )}
+
+          {activeTab === 'settings' && (
+            <SettingsTab
+              settings={settings}
+              onUpdateSettings={handleUpdateSettings}
+              onReplaySplashScreen={() => setShowSplashScreen(true)}
+            />
+          )}
         </main>
 
         {/* Android Bottom Navigation */}
@@ -549,6 +580,14 @@ export default function App() {
         {/* Android OTG Hardware & Flashing Guide Modal */}
         {isHelpOpen && (
           <HelpGuideModal onClose={() => setIsHelpOpen(false)} />
+        )}
+
+        {/* Animated Ibis Closed Beta Splash Screen (8 Seconds) */}
+        {showSplashScreen && (
+          <IbisSplashScreen
+            durationSeconds={8}
+            onDismiss={() => setShowSplashScreen(false)}
+          />
         )}
       </div>
     </div>

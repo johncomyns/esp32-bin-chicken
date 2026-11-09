@@ -86,3 +86,38 @@ export interface GpioPinState {
   value: number; // 0 or 1 for digital, 0-4095 for ADC
   isInternalLed?: boolean;
 }
+
+export interface OfficialFirmwareRelease {
+  id: string;
+  name: string;
+  framework: 'MicroPython' | 'ESP-IDF' | 'WLED' | 'Other';
+  version: string;
+  releaseDate: string;
+  targetChips: string[];
+  recommendedOffset: string;
+  summary: string;
+  highlights: string[];
+  downloadUrl: string;
+  releasePageUrl: string;
+  isLatestStable: boolean;
+  groundingSources: { title: string; url: string }[];
+  logoUrl?: string;
+}
+
+export interface CustomFirmwareEntry {
+  id: string;
+  name: string;
+  description: string;
+  version: string;
+  targetChip: EspChipFamily;
+  offsetHex: string;
+  fileName: string;
+  fileSize: number;
+  data: Uint8Array | null;
+  repoUrl?: string;
+  author?: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+

@@ -6,6 +6,7 @@ import React, { useState, useRef } from 'react';
 import { Upload, Cpu, FolderOpen, Play, CheckCircle2, AlertCircle, FileCode, Plus, Trash2, Settings2, Sparkles, X, RotateCcw } from 'lucide-react';
 import { ConnectionMode, EspChipFamily, FlashOptions, FlashPartition, FlashProgressState } from '../types/esp32';
 import { PRESET_FIRMWARES, PresetFirmware, formatBytes, calculateSimpleChecksum } from '../utils/sampleFirmware';
+import { FirmwareRepository } from './FirmwareRepository';
 
 interface FlasherTabProps {
   connectionMode: ConnectionMode;
@@ -108,6 +109,13 @@ export const FlasherTab: React.FC<FlasherTabProps> = ({
 
     onUpdatePartitions([newPart]);
     setTargetChip(preset.targetChip);
+  };
+
+  const handleLoadRepoPartition = (partition: FlashPartition, chip?: EspChipFamily) => {
+    onUpdatePartitions([partition]);
+    if (chip) {
+      setTargetChip(chip);
+    }
   };
 
   const handleRemovePartition = (id: string) => {
@@ -268,47 +276,8 @@ export const FlasherTab: React.FC<FlasherTabProps> = ({
         )}
       </div>
 
-      {/* Preset Firmware Library */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Quick Firmware Presets (1-Click Test)</span>
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {PRESET_FIRMWARES.map((preset) => (
-            <div
-              key={preset.id}
-              className="bg-slate-950/60 border border-slate-800 hover:border-slate-700 rounded-xl p-3 flex flex-col justify-between transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-200">{preset.name}</span>
-                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-800">
-                    {preset.targetChip}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                  {preset.description}
-                </p>
-                <div className="flex items-center gap-2 mt-2 text-[10px] font-mono text-slate-500">
-                  <span>Offset: {preset.recommendedOffset}</span>
-                  <span>·</span>
-                  <span>Size: ~{preset.sizeKb} KB</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSelectPreset(preset)}
-                className="mt-3 w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg border border-slate-700/60 transition-colors"
-              >
-                Load Preset
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Firmware Repository: Official (Google Search Grounded) & Custom Firmware */}
+      <FirmwareRepository onLoadPartition={handleLoadRepoPartition} />
 
       {/* Flashing Parameters & Execution Card */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">

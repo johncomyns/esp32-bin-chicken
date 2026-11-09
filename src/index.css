@@ -33,3 +33,54 @@
 .pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
 }
+
+@keyframes ibisBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-5px) rotate(-0.8deg);
+  }
+  60% {
+    transform: translateY(-9px) rotate(0.8deg);
+  }
+  85% {
+    transform: translateY(-2px) rotate(-0.3deg);
+  }
+}
+
+@keyframes circuitPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(800%);
+  }
+}
+
+.animate-ibis-bob {
+  animation: ibisBob 3.5s ease-in-out infinite;
+}
+
+.animate-circuit-pulse {
+  animation: circuitPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.animate-scanline {
+  animation: scanline 4s linear infinite;
+}
