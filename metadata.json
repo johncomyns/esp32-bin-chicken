@@ -1,0 +1,6 @@
+{
+  "name": "ESP32 Android Flasher & Tool",
+  "description": "Manage, debug, and flash ESP32 devices over USB Serial and BLE with real-time terminal and local firmware flashing.",
+  "requestFramePermissions": ["serial", "bluetooth"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
